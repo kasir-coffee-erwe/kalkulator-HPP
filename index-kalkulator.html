@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator HPP — Coffee eR wE</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #241914;
+      --muted: #6e5d54;
+      --accent: #5c3a28;
+      --accent-2: #8c583a;
+      --ok: #1f6f43;
+      --warn: #9a5b13;
+      --border: #e5ddd3;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2 { font-size: 1rem; margin: 0 0 10px; }
+    .varian-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .v-btn {
+      flex: 1; padding: 8px 10px; border: 1px solid var(--border);
+      background: #faf7f2; color: var(--ink); border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .v-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
+    input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.92rem; background: #fff; color: var(--ink);
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .kpi-box { background: #faf7f2; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi-val { font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .right { text-align: right; }
+    .small { font-size: 0.78rem; color: var(--muted); }
+    .note {
+      margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: #faf7f2; border: 1px solid var(--border); font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>☕ Kalkulator HPP — Coffee eR wE</h1>
+  <div class="sub">Hitung HPP per pouch 50 ml & simulasi margin bundling (terpisah dari aplikasi kasir).</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Input Biaya Produksi</h2>
+      <div class="varian-bar">
+        <button class="v-btn active" id="btn-hb" onclick="pilihVarian('HB')">House Blend</button>
+        <button class="v-btn" id="btn-ar" onclick="pilihVarian('AR')">100% Full Arabica</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Harga Biji Kopi (Rp / 1.000 g)</label>
+          <input type="number" id="kopiHarga" oninput="simpanDanHitung()" />
+        </div>
+        <div>
+          <label>Takaran Kopi / Pouch (gram)</label>
+          <input type="number" id="kopiGram" oninput="simpanDanHitung()" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Harga Pouch 50 ml (Rp / pack)</label>
+          <input type="number" id="pouchHarga" oninput="simpanDanHitung()" />
+        </div>
+        <div>
+          <label>Isi Pouch / Pack (pcs)</label>
+          <input type="number" id="pouchIsi" oninput="simpanDanHitung()" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Stiker Vinil 5,5×7 cm (Rp / A3)</label>
+          <input type="number" id="stikerHarga" oninput="simpanDanHitung()" />
+        </div>
+        <div>
+          <label>Hasil Potong / A3 (pcs)</label>
+          <input type="number" id="stikerIsi" oninput="simpanDanHitung()" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Gas / Listrik / Air / Pouch (Rp)</label>
+          <input type="number" id="utilPouch" oninput="simpanDanHitung()" />
+        </div>
+        <div>
+          <label>Box / Pengemas / Paket (Rp)</label>
+          <input type="number" id="boxPaket" oninput="simpanDanHitung()" />
+        </div>
+      </div>
+
+      <label>Harga Jual Satuan per Pouch (Rp)</label>
+      <input type="number" id="hargaSatuan" oninput="simpanDanHitung()" />
+
+      <div class="kpi">
+        <div class="kpi-box">
+          <div class="kpi-label">HPP / Pouch</div>
+          <div class="kpi-val" id="outHpp">Rp 0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Laba Satuan</div>
+          <div class="kpi-val ok" id="outLaba">Rp 0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Margin Kotor</div>
+          <div class="kpi-val" id="outMargin">0%</div>
+        </div>
+      </div>
+
+      <div class="note" id="rincianKomponen"></div>
+    </div>
+
+    <div class="card">
+      <h2>Simulasi Harga & Laba Bundling</h2>
+      <div class="small">Menghitung HPP total paket (<b>HPP/pouch × qty + box/paket</b>) dan selisih laba terhadap harga jual paket.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Paket</th>
+            <th class="right">Jual</th>
+            <th class="right">Efektif/Pouch</th>
+            <th class="right">HPP Paket</th>
+            <th class="right">Laba</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPaket"></tbody>
+      </table>
+
+      <div class="note">
+        <b>Tips kontrol HPP:</b> Nilai input disimpan otomatis per varian di <i>browser</i> (<code>localStorage</code>), sehingga angka House Blend dan Full Arabica tidak saling tertimpa.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PAKET = [
+    { label: "Satuan (1 Pouch)", qty: 1, jual: 7000 },
+    { label: "Paket 3 Pouch", qty: 3, jual: 20000 },
+    { label: "Paket 5 Pouch", qty: 5, jual: 33000 },
+    { label: "Paket 10 Pouch", qty: 10, jual: 65000 },
+    { label: "Paket 15 Pouch", qty: 15, jual: 98000 },
+    { label: "Paket 20 Pouch", qty: 20, jual: 130000 },
+    { label: "Paket 30 Pouch", qty: 30, jual: 195000 }
+  ];
+
+  const DEFAULT_DATA = {
+    HB: { kopiHarga: 165000, kopiGram: 12, pouchHarga: 45000, pouchIsi: 100, stikerHarga: 15000, stikerIsi: 29, utilPouch: 300, boxPaket: 1500, hargaSatuan: 7000 },
+    AR: { kopiHarga: 220000, kopiGram: 12, pouchHarga: 45000, pouchIsi: 100, stikerHarga: 15000, stikerIsi: 29, utilPouch: 300, boxPaket: 1500, hargaSatuan: 7000 }
+  };
+
+  let aktif = "HB";
+  const rp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+
+  function muatData() {
+    const saved = localStorage.getItem("coffee_erwe_hpp_v1");
+    return saved ? { ...DEFAULT_DATA, ...JSON.parse(saved) } : structuredClone(DEFAULT_DATA);
+  }
+
+  let store = muatData();
+
+  function pilihVarian(kode) {
+    aktif = kode;
+    document.getElementById("btn-hb").classList.toggle("active", kode === "HB");
+    document.getElementById("btn-ar").classList.toggle("active", kode === "AR");
+    isiForm();
+    hitung();
+  }
+
+  function isiForm() {
+    const d = store[aktif];
+    Object.keys(d).forEach(k => {
+      if (document.getElementById(k)) document.getElementById(k).value = d[k];
+    });
+  }
+
+  function simpanDanHitung() {
+    store[aktif] = {
+      kopiHarga: +document.getElementById("kopiHarga").value || 0,
+      kopiGram: +document.getElementById("kopiGram").value || 0,
+      pouchHarga: +document.getElementById("pouchHarga").value || 0,
+      pouchIsi: Math.max(1, +document.getElementById("pouchIsi").value || 1),
+      stikerHarga: +document.getElementById("stikerHarga").value || 0,
+      stikerIsi: Math.max(1, +document.getElementById("stikerIsi").value || 1),
+      utilPouch: +document.getElementById("utilPouch").value || 0,
+      boxPaket: +document.getElementById("boxPaket").value || 0,
+      hargaSatuan: +document.getElementById("hargaSatuan").value || 0
+    };
+    localStorage.setItem("coffee_erwe_hpp_v1", JSON.stringify(store));
+    hitung();
+  }
+
+  function hitung() {
+    const d = store[aktif];
+    const biayaKopi = (d.kopiHarga / 1000) * d.kopiGram;
+    const biayaPouch = d.pouchHarga / d.pouchIsi;
+    const biayaStiker = d.stikerHarga / d.stikerIsi;
+    const hppPouch = biayaKopi + biayaPouch + biayaStiker + d.utilPouch;
+
+    const labaSatuan = d.hargaSatuan - hppPouch;
+    const margin = d.hargaSatuan > 0 ? (labaSatuan / d.hargaSatuan) * 100 : 0;
+
+    document.getElementById("outHpp").textContent = rp(hppPouch);
+    document.getElementById("outLaba").textContent = rp(labaSatuan);
+    document.getElementById("outLaba").className = "kpi-val " + (labaSatuan >= 0 ? "ok" : "warn");
+    document.getElementById("outMargin").textContent = margin.toFixed(1) + "%";
+
+    document.getElementById("rincianKomponen").innerHTML =
+      `Rincian / pouch: Kopi <b>${rp(biayaKopi)}</b> + Pouch <b>${rp(biayaPouch)}</b> + Stiker <b>${rp(biayaStiker)}</b> + Utilitas <b>${rp(d.utilPouch)}</b>`;
+
+    document.getElementById("tabelPaket").innerHTML = PAKET.map(p => {
+      const efektif = p.jual / p.qty;
+      const hppPaket = (hppPouch * p.qty) + d.boxPaket;
+      const labaPaket = p.jual - hppPaket;
+      return `
+        <tr>
+          <td>${p.label}</td>
+          <td class="right">${rp(p.jual)}</td>
+          <td class="right">${rp(efektif)}</td>
+          <td class="right">${rp(hppPaket)}</td>
+          <td class="right ${labaPaket >= 0 ? 'ok' : 'warn'}">${rp(labaPaket)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  isiForm();
+  hitung();
+</script>
+</body>
+</html>
