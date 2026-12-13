@@ -3,252 +3,743 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalkulator HPP — Coffee eR wE</title>
+  <title>Kalkulator HPP Universal</title>
   <style>
     :root {
-      --bg: #f6f3ee;
+      --bg: #f5f4f0;
       --card: #ffffff;
-      --ink: #241914;
-      --muted: #6e5d54;
-      --accent: #5c3a28;
-      --accent-2: #8c583a;
-      --ok: #1f6f43;
-      --warn: #9a5b13;
-      --border: #e5ddd3;
+      --soft: #f7f9f8;
+      --ink: #1f2421;
+      --muted: #5f6b64;
+      --accent: #2c5e4f;
+      --accent-2: #3d7a68;
+      --ok: #1b6b3a;
+      --warn: #a15c10;
+      --bad: #b42318;
+      --border: #dfe5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding-bottom: 32px; }
     h1 { margin: 0 0 4px; font-size: 1.4rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 8px 12px; border: 1px solid var(--border); background: var(--card);
+      color: var(--ink); border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .preset-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .preset-btn.add { border-style: dashed; color: var(--accent); }
+
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      border-radius: 14px; padding: 15px; margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; }
-    .varian-bar { display: flex; gap: 8px; margin-bottom: 10px; }
-    .v-btn {
-      flex: 1; padding: 8px 10px; border: 1px solid var(--border);
-      background: #faf7f2; color: var(--ink); border-radius: 8px;
-      font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 10px;
     }
-    .v-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
-    input {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.92rem; background: #fff; color: var(--ink);
-    }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .kpi-box { background: #faf7f2; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .card h2 { font-size: 1rem; margin: 0; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .kpi-label { font-size: 0.74rem; color: var(--muted); }
-    .kpi-val { font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+    .kpi-val { font-size: 1.08rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
     .ok { color: var(--ok); }
     .warn { color: var(--warn); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    .right { text-align: right; }
-    .small { font-size: 0.78rem; color: var(--muted); }
-    .note {
-      margin-top: 10px; padding: 10px; border-radius: 10px;
-      background: #faf7f2; border: 1px solid var(--border); font-size: 0.82rem; color: var(--muted);
+    .bad { color: var(--bad); }
+
+    label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 3px; }
+    input {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.86rem; background: #fff; color: var(--ink);
     }
+    input:focus { outline: none; border-color: var(--accent); }
+    .in-name { min-width: 165px; }
+    .in-rp { min-width: 105px; }
+    .in-qty { min-width: 72px; }
+    .in-unit { min-width: 76px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 760px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; white-space: nowrap; }
+    .right { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sub-cell { display: block; font-size: 0.71rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+    .btn {
+      padding: 8px 12px; border: none; border-radius: 8px;
+      background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.84rem;
+    }
+    .btn.secondary { background: var(--accent-2); }
+    .btn.outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn.del { background: transparent; color: var(--bad); border: 1px solid #f3c6c2; padding: 5px 8px; font-size: 0.8rem; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center; }
+
+    .helper {
+      background: var(--soft); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 11px; margin-top: 12px; font-size: 0.82rem; color: var(--muted);
+    }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px;
+      font-size: 0.76rem; color: var(--muted);
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 9px;
+      font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>☕ Kalkulator HPP — Coffee eR wE</h1>
-  <div class="sub">Hitung HPP per pouch 50 ml & simulasi margin bundling (terpisah dari aplikasi kasir).</div>
+  <h1>📦 Kalkulator HPP Universal</h1>
+  <div class="sub">Hitung HPP bahan baku, utilitas, target margin, dan simulasi paket bundling untuk makanan, minuman, kopi, atau produk lainnya.</div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>Input Biaya Produksi</h2>
-      <div class="varian-bar">
-        <button class="v-btn active" id="btn-hb" onclick="pilihVarian('HB')">House Blend</button>
-        <button class="v-btn" id="btn-ar" onclick="pilihVarian('AR')">100% Full Arabica</button>
+  <div class="preset-bar" id="presetBar"></div>
+
+  <!-- PENGATURAN PRODUK -->
+  <div class="card">
+    <div class="card-head">
+      <h2>1. Pengaturan Produk & Harga Satuan</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="btn outline" id="btnResetPreset" style="padding:5px 10px; font-size:0.78rem;" onclick="resetPreset()">Reset Preset</button>
+        <button class="btn del" id="btnHapusProduk" style="display:none;" onclick="hapusProduk()">Hapus Produk</button>
       </div>
-
-      <div class="row2">
-        <div>
-          <label>Harga Biji Kopi (Rp / 1.000 g)</label>
-          <input type="number" id="kopiHarga" oninput="simpanDanHitung()" />
-        </div>
-        <div>
-          <label>Takaran Kopi / Pouch (gram)</label>
-          <input type="number" id="kopiGram" oninput="simpanDanHitung()" />
-        </div>
-      </div>
-
-      <div class="row2">
-        <div>
-          <label>Harga Pouch 50 ml (Rp / pack)</label>
-          <input type="number" id="pouchHarga" oninput="simpanDanHitung()" />
-        </div>
-        <div>
-          <label>Isi Pouch / Pack (pcs)</label>
-          <input type="number" id="pouchIsi" oninput="simpanDanHitung()" />
-        </div>
-      </div>
-
-      <div class="row2">
-        <div>
-          <label>Stiker Vinil 5,5×7 cm (Rp / A3)</label>
-          <input type="number" id="stikerHarga" oninput="simpanDanHitung()" />
-        </div>
-        <div>
-          <label>Hasil Potong / A3 (pcs)</label>
-          <input type="number" id="stikerIsi" oninput="simpanDanHitung()" />
-        </div>
-      </div>
-
-      <div class="row2">
-        <div>
-          <label>Gas / Listrik / Air / Pouch (Rp)</label>
-          <input type="number" id="utilPouch" oninput="simpanDanHitung()" />
-        </div>
-        <div>
-          <label>Box / Pengemas / Paket (Rp)</label>
-          <input type="number" id="boxPaket" oninput="simpanDanHitung()" />
-        </div>
-      </div>
-
-      <label>Harga Jual Satuan per Pouch (Rp)</label>
-      <input type="number" id="hargaSatuan" oninput="simpanDanHitung()" />
-
-      <div class="kpi">
-        <div class="kpi-box">
-          <div class="kpi-label">HPP / Pouch</div>
-          <div class="kpi-val" id="outHpp">Rp 0</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Laba Satuan</div>
-          <div class="kpi-val ok" id="outLaba">Rp 0</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Margin Kotor</div>
-          <div class="kpi-val" id="outMargin">0%</div>
-        </div>
-      </div>
-
-      <div class="note" id="rincianKomponen"></div>
     </div>
 
-    <div class="card">
-      <h2>Simulasi Harga & Laba Bundling</h2>
-      <div class="small">Menghitung HPP total paket (<b>HPP/pouch × qty + box/paket</b>) dan selisih laba terhadap harga jual paket.</div>
+    <div class="meta-grid">
+      <div>
+        <label>Nama Produk / Varian</label>
+        <input type="text" id="namaProduk" oninput="updateMeta()" />
+      </div>
+      <div>
+        <label>Hasil Jadi per Batch (porsi / botol / pouch)</label>
+        <input type="number" id="hasilBatch" min="1" step="any" oninput="updateMeta()" />
+      </div>
+      <div>
+        <label>Harga Jual Satuan (Rp)</label>
+        <input type="number" id="hargaJual" min="0" oninput="updateMeta()" />
+      </div>
+      <div>
+        <label>Target Margin Laba Kotor (%)</label>
+        <input type="number" id="targetMargin" min="0" max="95" oninput="updateMeta()" />
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">HPP per Unit</div>
+        <div class="kpi-val" id="kpiHppUnit">Rp 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Total HPP Batch</div>
+        <div class="kpi-val" id="kpiHppBatch">Rp 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Laba Satuan</div>
+        <div class="kpi-val" id="kpiLabaUnit">Rp 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Margin Satuan</div>
+        <div class="kpi-val" id="kpiMargin">0%</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Saran Harga Satuan</div>
+        <div class="kpi-val" id="kpiSaranHarga">Rp 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RINCIAN BAHAN BAKU -->
+  <div class="card">
+    <div class="card-head">
+      <h2>2. Rincian Bahan Baku, Kemasan Utama & Utilitas per Batch</h2>
+      <span class="hint">Rumus: (Harga Beli ÷ Isi Kemasan) × Pakai per Batch</span>
+    </div>
+
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Paket</th>
-            <th class="right">Jual</th>
-            <th class="right">Efektif/Pouch</th>
-            <th class="right">HPP Paket</th>
-            <th class="right">Laba</th>
+            <th>Komponen Biaya</th>
+            <th class="right">Harga Beli (Rp)</th>
+            <th class="right">Isi Kemasan</th>
+            <th>Satuan</th>
+            <th class="right">Pakai / Batch</th>
+            <th class="right">Biaya / Batch</th>
+            <th class="right">Biaya / Unit</th>
+            <th></th>
           </tr>
         </thead>
-        <tbody id="tabelPaket"></tbody>
+        <tbody id="itemRows"></tbody>
       </table>
+    </div>
 
-      <div class="note">
-        <b>Tips kontrol HPP:</b> Nilai input disimpan otomatis per varian di <i>browser</i> (<code>localStorage</code>), sehingga angka House Blend dan Full Arabica tidak saling tertimpa.
+    <div class="row-actions">
+      <button class="btn" onclick="tambahBaris()">+ Tambah Komponen</button>
+    </div>
+
+    <div class="helper">
+      <b>Bantuan Hitung Listrik Sesi:</b>
+      <div class="meta-grid" style="margin-top:8px;">
+        <div>
+          <label>Total Daya Alat (Watt)</label>
+          <input type="number" id="listrikWatt" value="1250" oninput="hitungListrikHelper()" />
+        </div>
+        <div>
+          <label>Durasi Nyala (Jam)</label>
+          <input type="number" id="listrikJam" value="4" step="0.5" oninput="hitungListrikHelper()" />
+        </div>
+        <div>
+          <label>Tarif / kWh (Rp)</label>
+          <input type="number" id="listrikTarif" value="1444.7" step="0.1" oninput="hitungListrikHelper()" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn secondary" style="width:100%;" onclick="masukkanListrikKeTabel()">+ Masukkan ke Tabel</button>
+        </div>
       </div>
+      <div id="listrikPreview" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- SIMULASI PAKET / BUNDLING -->
+  <div class="card">
+    <div class="card-head">
+      <h2>3. Simulasi Paket / Bundling</h2>
+      <span class="hint">HPP Paket = (HPP per Unit × Isi Paket) + Kemasan Ekstra / Box</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Paket</th>
+            <th class="right">Isi (Unit)</th>
+            <th class="right">Box / Ekstra (Rp)</th>
+            <th class="right">Harga Jual (Rp)</th>
+            <th class="right">Efektif / Unit</th>
+            <th class="right">HPP Paket</th>
+            <th class="right">Laba Paket</th>
+            <th class="right">Margin</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="bundleRows"></tbody>
+      </table>
+    </div>
+
+    <div class="row-actions">
+      <button class="btn" onclick="tambahPaket()">+ Tambah Paket</button>
+      <button class="btn secondary" onclick="terapkanTargetMarginBundling()">Isi Harga dari Target Margin</button>
+      <button class="btn outline" onclick="salinRekap()">Salin Rekap Teks</button>
+    </div>
+
+    <div class="legend">
+      <span><b class="ok">● Hijau:</b> Margin ≥ target</span>
+      <span><b class="warn">● Oranye:</b> Untung, di bawah target</span>
+      <span><b class="bad">● Merah:</b> Rugi</span>
+      <span>• Semua perubahan tersimpan otomatis di <i>browser</i> ini.</span>
     </div>
   </div>
 </div>
 
-<script>
-  const PAKET = [
-    { label: "Satuan (1 Pouch)", qty: 1, jual: 7000 },
-    { label: "Paket 3 Pouch", qty: 3, jual: 20000 },
-    { label: "Paket 5 Pouch", qty: 5, jual: 33000 },
-    { label: "Paket 10 Pouch", qty: 10, jual: 65000 },
-    { label: "Paket 15 Pouch", qty: 15, jual: 98000 },
-    { label: "Paket 20 Pouch", qty: 20, jual: 130000 },
-    { label: "Paket 30 Pouch", qty: 30, jual: 195000 }
-  ];
+<div class="toast" id="toast"></div>
 
-  const DEFAULT_DATA = {
-    HB: { kopiHarga: 165000, kopiGram: 12, pouchHarga: 45000, pouchIsi: 100, stikerHarga: 15000, stikerIsi: 29, utilPouch: 300, boxPaket: 1500, hargaSatuan: 7000 },
-    AR: { kopiHarga: 220000, kopiGram: 12, pouchHarga: 45000, pouchIsi: 100, stikerHarga: 15000, stikerIsi: 29, utilPouch: 300, boxPaket: 1500, hargaSatuan: 7000 }
+<script>
+  const PRESETS = {
+    espresso: {
+      label: "☕ Espresso Pouch",
+      namaProduk: "Espresso Pouch 50 ml",
+      hasilBatch: 38,
+      hargaJual: 7000,
+      targetMargin: 45,
+      items: [
+        { nama: "Biji Kopi", harga: 180000, isi: 1000, satuan: "gram", pakai: 456 },
+        { nama: "Pouch 50 ml", harga: 45000, isi: 100, satuan: "pcs", pakai: 38 },
+        { nama: "Stiker Label (A3)", harga: 15000, isi: 29, satuan: "pcs", pakai: 38 },
+        { nama: "Listrik Sesi (4 jam, 1.250 W)", harga: 7224, isi: 1, satuan: "batch", pakai: 1 }
+      ],
+      bundles: [
+        { nama: "Satuan", qty: 1, box: 0, jual: 7000 },
+        { nama: "Paket 3 Pouch", qty: 3, box: 1500, jual: 20000 },
+        { nama: "Paket 5 Pouch", qty: 5, box: 1500, jual: 33000 },
+        { nama: "Paket 10 Pouch", qty: 10, box: 2000, jual: 65000 },
+        { nama: "Paket 15 Pouch", qty: 15, box: 2500, jual: 98000 },
+        { nama: "Paket 20 Pouch", qty: 20, box: 3000, jual: 130000 },
+        { nama: "Paket 30 Pouch", qty: 30, box: 3500, jual: 195000 }
+      ]
+    },
+    dimsum: {
+      label: "🥟 Dimsum",
+      namaProduk: "Dimsum Ayam (isi 4 / porsi)",
+      hasilBatch: 25,
+      hargaJual: 15000,
+      targetMargin: 45,
+      items: [
+        { nama: "Daging Ayam Giling", harga: 42000, isi: 1000, satuan: "gram", pakai: 800 },
+        { nama: "Tepung Tapioka & Bumbu", harga: 15000, isi: 500, satuan: "gram", pakai: 250 },
+        { nama: "Kulit Dimsum", harga: 12000, isi: 50, satuan: "lembar", pakai: 100 },
+        { nama: "Box / Mika & Saus", harga: 25000, isi: 50, satuan: "pcs", pakai: 25 },
+        { nama: "Gas / Listrik Kukus", harga: 18000, isi: 1, satuan: "sesi", pakai: 0.25 }
+      ],
+      bundles: [
+        { nama: "Satuan (1 Porsi)", qty: 1, box: 0, jual: 15000 },
+        { nama: "Paket 3 Porsi", qty: 3, box: 1000, jual: 43000 },
+        { nama: "Paket 5 Porsi", qty: 5, box: 1500, jual: 70000 },
+        { nama: "Paket 10 Porsi", qty: 10, box: 3000, jual: 135000 }
+      ]
+    },
+    botol: {
+      label: "🥤 Minuman Botol",
+      namaProduk: "Minuman Botol 250 ml",
+      hasilBatch: 20,
+      hargaJual: 12000,
+      targetMargin: 50,
+      items: [
+        { nama: "Bahan Utama / Sirup / Teh", harga: 60000, isi: 1000, satuan: "ml", pakai: 500 },
+        { nama: "Gula / Pemanis", harga: 18000, isi: 1000, satuan: "gram", pakai: 350 },
+        { nama: "Botol Plastik 250 ml + Tutup", harga: 45000, isi: 50, satuan: "pcs", pakai: 20 },
+        { nama: "Stiker Label Botol", harga: 20000, isi: 40, satuan: "pcs", pakai: 20 }
+      ],
+      bundles: [
+        { nama: "Satuan (1 Botol)", qty: 1, box: 0, jual: 12000 },
+        { nama: "Paket 3 Botol", qty: 3, box: 1500, jual: 34000 },
+        { nama: "Paket 5 Botol", qty: 5, box: 2000, jual: 55000 },
+        { nama: "Paket 10 Botol", qty: 10, box: 3000, jual: 105000 }
+      ]
+    },
+    kopi_botol: {
+      label: "🧋 Kopi Botolan",
+      namaProduk: "Kopi Susu Botol 250 ml",
+      hasilBatch: 15,
+      hargaJual: 18000,
+      targetMargin: 50,
+      items: [
+        { nama: "Biji Kopi / Espresso Base", harga: 180000, isi: 1000, satuan: "gram", pakai: 270 },
+        { nama: "Susu Segar / Krimer", harga: 22000, isi: 1000, satuan: "ml", pakai: 2250 },
+        { nama: "Gula Aren / Sirup", harga: 35000, isi: 1000, satuan: "ml", pakai: 450 },
+        { nama: "Botol 250 ml + Stiker", harga: 55000, isi: 50, satuan: "pcs", pakai: 15 }
+      ],
+      bundles: [
+        { nama: "Satuan (1 Botol)", qty: 1, box: 0, jual: 18000 },
+        { nama: "Paket 3 Botol", qty: 3, box: 1500, jual: 52000 },
+        { nama: "Paket 5 Botol", qty: 5, box: 2000, jual: 85000 },
+        { nama: "Paket 10 Botol", qty: 10, box: 3000, jual: 165000 }
+      ]
+    },
+    custom: {
+      label: "📄 Produk Lain",
+      namaProduk: "Produk Baru",
+      hasilBatch: 10,
+      hargaJual: 10000,
+      targetMargin: 40,
+      items: [
+        { nama: "Bahan Utama", harga: 50000, isi: 1000, satuan: "gram/ml", pakai: 500 },
+        { nama: "Kemasan & Label", harga: 25000, isi: 50, satuan: "pcs", pakai: 10 }
+      ],
+      bundles: [
+        { nama: "Satuan", qty: 1, box: 0, jual: 10000 },
+        { nama: "Paket 3", qty: 3, box: 1000, jual: 28500 },
+        { nama: "Paket 5", qty: 5, box: 1500, jual: 46000 },
+        { nama: "Paket 10", qty: 10, box: 2500, jual: 90000 }
+      ]
+    }
   };
 
-  let aktif = "HB";
-  const rp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+  const STORAGE_KEY = "hpp_universal_v2";
+  const clone = (obj) => JSON.parse(JSON.stringify(obj));
+  const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+  const rp = (n) => {
+    const val = Math.round(n || 0);
+    return (val < 0 ? "-Rp " : "Rp ") + Math.abs(val).toLocaleString("id-ID");
+  };
+  const esc = (s) => String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 
-  function muatData() {
-    const saved = localStorage.getItem("coffee_erwe_hpp_v1");
-    return saved ? { ...DEFAULT_DATA, ...JSON.parse(saved) } : structuredClone(DEFAULT_DATA);
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
   }
 
-  let store = muatData();
+  function statusClass(laba, margin, target) {
+    if (laba < 0) return "bad";
+    if (margin < target) return "warn";
+    return "ok";
+  }
 
-  function pilihVarian(kode) {
-    aktif = kode;
-    document.getElementById("btn-hb").classList.toggle("active", kode === "HB");
-    document.getElementById("btn-ar").classList.toggle("active", kode === "AR");
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && Object.keys(parsed.data).length) {
+          Object.keys(parsed.data).forEach(k => {
+            if (!Array.isArray(parsed.data[k].items)) parsed.data[k].items = [];
+            if (!Array.isArray(parsed.data[k].bundles)) {
+              parsed.data[k].bundles = [{ nama: "Satuan", qty: 1, box: 0, jual: parsed.data[k].hargaJual || 0 }];
+            }
+          });
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return { aktifKey: "espresso", data: clone(PRESETS) };
+  }
+
+  let state = loadState();
+  let aktifKey = state.data[state.aktifKey] ? state.aktifKey : Object.keys(state.data)[0];
+
+  function saveState() {
+    state.aktifKey = aktifKey;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function renderPresets() {
+    const bar = document.getElementById("presetBar");
+    const keys = Object.keys(state.data);
+    bar.innerHTML = keys.map(k => `
+      <button class="preset-btn ${k === aktifKey ? "active" : ""}" onclick="pilihPreset('${esc(k)}')">
+        ${esc(state.data[k].label || state.data[k].namaProduk || "Produk")}
+      </button>
+    `).join("") + `<button class="preset-btn add" onclick="tambahProduk()">+ Produk</button>`;
+
+    const isDefault = Boolean(PRESETS[aktifKey]);
+    document.getElementById("btnResetPreset").style.display = isDefault ? "inline-block" : "none";
+    document.getElementById("btnHapusProduk").style.display = (!isDefault && keys.length > 1) ? "inline-block" : "none";
+  }
+
+  function pilihPreset(k) {
+    aktifKey = k;
+    renderPresets();
     isiForm();
     hitung();
+    saveState();
+  }
+
+  function tambahProduk() {
+    const nama = prompt("Masukkan nama produk / varian baru:");
+    if (!nama || !nama.trim()) return;
+    const key = "prd_" + Date.now();
+    const baru = clone(PRESETS.custom);
+    baru.label = "🏷️ " + nama.trim();
+    baru.namaProduk = nama.trim();
+    state.data[key] = baru;
+    pilihPreset(key);
+    showToast("Produk baru ditambahkan");
+  }
+
+  function hapusProduk() {
+    if (PRESETS[aktifKey]) return;
+    const p = state.data[aktifKey];
+    if (!confirm(`Hapus produk "${p.namaProduk}"?`)) return;
+    delete state.data[aktifKey];
+    aktifKey = Object.keys(state.data)[0];
+    renderPresets();
+    isiForm();
+    hitung();
+    saveState();
+    showToast("Produk dihapus");
+  }
+
+  function resetPreset() {
+    if (!PRESETS[aktifKey]) return;
+    if (!confirm("Kembalikan preset ini ke angka contoh awal?")) return;
+    state.data[aktifKey] = clone(PRESETS[aktifKey]);
+    isiForm();
+    hitung();
+    saveState();
+    showToast("Preset direset");
   }
 
   function isiForm() {
-    const d = store[aktif];
-    Object.keys(d).forEach(k => {
-      if (document.getElementById(k)) document.getElementById(k).value = d[k];
-    });
+    const p = state.data[aktifKey];
+    document.getElementById("namaProduk").value = p.namaProduk;
+    document.getElementById("hasilBatch").value = p.hasilBatch;
+    document.getElementById("hargaJual").value = p.hargaJual;
+    document.getElementById("targetMargin").value = p.targetMargin;
+    renderItems();
+    renderBundles();
   }
 
-  function simpanDanHitung() {
-    store[aktif] = {
-      kopiHarga: +document.getElementById("kopiHarga").value || 0,
-      kopiGram: +document.getElementById("kopiGram").value || 0,
-      pouchHarga: +document.getElementById("pouchHarga").value || 0,
-      pouchIsi: Math.max(1, +document.getElementById("pouchIsi").value || 1),
-      stikerHarga: +document.getElementById("stikerHarga").value || 0,
-      stikerIsi: Math.max(1, +document.getElementById("stikerIsi").value || 1),
-      utilPouch: +document.getElementById("utilPouch").value || 0,
-      boxPaket: +document.getElementById("boxPaket").value || 0,
-      hargaSatuan: +document.getElementById("hargaSatuan").value || 0
-    };
-    localStorage.setItem("coffee_erwe_hpp_v1", JSON.stringify(store));
+  function updateMeta() {
+    const p = state.data[aktifKey];
+    p.namaProduk = document.getElementById("namaProduk").value;
+    p.hasilBatch = num(document.getElementById("hasilBatch").value);
+    p.hargaJual = Math.max(0, num(document.getElementById("hargaJual").value));
+    p.targetMargin = Math.min(95, Math.max(0, num(document.getElementById("targetMargin").value)));
+    if (!PRESETS[aktifKey] && p.namaProduk.trim()) {
+      p.label = "🏷️ " + p.namaProduk.trim();
+      renderPresets();
+    }
     hitung();
+    saveState();
+  }
+
+  function renderItems() {
+    const p = state.data[aktifKey];
+    const tbody = document.getElementById("itemRows");
+    if (!p.items.length) {
+      tbody.innerHTML = `<tr><td colspan="8" class="hint">Belum ada komponen. Klik <b>+ Tambah Komponen</b>.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = p.items.map((it, idx) => `
+      <tr>
+        <td><input class="in-name" type="text" value="${esc(it.nama)}" oninput="updateItem(${idx}, 'nama', this.value)" /></td>
+        <td><input class="in-rp right" type="number" min="0" value="${it.harga}" oninput="updateItem(${idx}, 'harga', this.value)" /></td>
+        <td><input class="in-qty right" type="number" min="0" step="any" value="${it.isi}" oninput="updateItem(${idx}, 'isi', this.value)" /></td>
+        <td><input class="in-unit" type="text" value="${esc(it.satuan)}" oninput="updateItem(${idx}, 'satuan', this.value)" /></td>
+        <td><input class="in-qty right" type="number" min="0" step="any" value="${it.pakai}" oninput="updateItem(${idx}, 'pakai', this.value)" /></td>
+        <td class="right"><b id="row-batch-${idx}">Rp 0</b></td>
+        <td class="right" id="row-unit-${idx}">Rp 0</td>
+        <td class="right"><button class="btn del" onclick="hapusBaris(${idx})" title="Hapus">✕</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function updateItem(idx, field, rawVal) {
+    state.data[aktifKey].items[idx][field] = (field === "nama" || field === "satuan") ? rawVal : num(rawVal);
+    hitung();
+    saveState();
+  }
+
+  function tambahBaris() {
+    state.data[aktifKey].items.push({ nama: "Komponen Baru", harga: 10000, isi: 100, satuan: "pcs", pakai: 10 });
+    renderItems();
+    hitung();
+    saveState();
+  }
+
+  function hapusBaris(idx) {
+    state.data[aktifKey].items.splice(idx, 1);
+    renderItems();
+    hitung();
+    saveState();
+  }
+
+  function renderBundles() {
+    const p = state.data[aktifKey];
+    const tbody = document.getElementById("bundleRows");
+    if (!p.bundles.length) {
+      tbody.innerHTML = `<tr><td colspan="9" class="hint">Belum ada paket bundling. Klik <b>+ Tambah Paket</b>.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = p.bundles.map((b, idx) => `
+      <tr>
+        <td><input class="in-name" type="text" value="${esc(b.nama)}" oninput="updateBundle(${idx}, 'nama', this.value)" /></td>
+        <td><input class="in-qty right" type="number" min="1" step="1" value="${b.qty}" oninput="updateBundle(${idx}, 'qty', this.value)" /></td>
+        <td><input class="in-rp right" type="number" min="0" value="${b.box}" oninput="updateBundle(${idx}, 'box', this.value)" /></td>
+        <td><input class="in-rp right" type="number" min="0" value="${b.jual}" oninput="updateBundle(${idx}, 'jual', this.value)" /></td>
+        <td class="right" id="b-efektif-${idx}">Rp 0</td>
+        <td class="right" id="b-hpp-${idx}">Rp 0</td>
+        <td class="right"><b id="b-laba-${idx}">Rp 0</b></td>
+        <td class="right"><b id="b-margin-${idx}">0%</b></td>
+        <td class="right"><button class="btn del" onclick="hapusPaket(${idx})" title="Hapus">✕</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function updateBundle(idx, field, rawVal) {
+    state.data[aktifKey].bundles[idx][field] = field === "nama" ? rawVal : num(rawVal);
+    hitung();
+    saveState();
+  }
+
+  function tambahPaket() {
+    const p = state.data[aktifKey];
+    const last = p.bundles[p.bundles.length - 1];
+    const nextQty = last ? Math.max(1, Math.round(num(last.qty)) + 5) : 5;
+    p.bundles.push({
+      nama: `Paket ${nextQty}`,
+      qty: nextQty,
+      box: last ? num(last.box) : 1500,
+      jual: Math.round(num(p.hargaJual) * nextQty)
+    });
+    renderBundles();
+    hitung();
+    saveState();
+  }
+
+  function hapusPaket(idx) {
+    state.data[aktifKey].bundles.splice(idx, 1);
+    renderBundles();
+    hitung();
+    saveState();
+  }
+
+  function getRingkasan() {
+    const p = state.data[aktifKey];
+    const hasilBatch = Math.max(1, num(p.hasilBatch));
+    const itemCosts = p.items.map(it => {
+      const isi = num(it.isi);
+      const batch = isi > 0 ? (num(it.harga) / isi) * num(it.pakai) : 0;
+      return { batch, unit: batch / hasilBatch };
+    });
+    const totalBatch = itemCosts.reduce((s, c) => s + c.batch, 0);
+    const hppUnit = totalBatch / hasilBatch;
+    const hargaJual = num(p.hargaJual);
+    const targetMargin = Math.min(95, Math.max(0, num(p.targetMargin)));
+    const labaUnit = hargaJual - hppUnit;
+    const marginUnit = hargaJual > 0 ? (labaUnit / hargaJual) * 100 : 0;
+    const saranHarga = targetMargin < 100 ? hppUnit / (1 - targetMargin / 100) : hppUnit;
+    return { p, hasilBatch, itemCosts, totalBatch, hppUnit, hargaJual, targetMargin, labaUnit, marginUnit, saranHarga };
   }
 
   function hitung() {
-    const d = store[aktif];
-    const biayaKopi = (d.kopiHarga / 1000) * d.kopiGram;
-    const biayaPouch = d.pouchHarga / d.pouchIsi;
-    const biayaStiker = d.stikerHarga / d.stikerIsi;
-    const hppPouch = biayaKopi + biayaPouch + biayaStiker + d.utilPouch;
+    const r = getRingkasan();
 
-    const labaSatuan = d.hargaSatuan - hppPouch;
-    const margin = d.hargaSatuan > 0 ? (labaSatuan / d.hargaSatuan) * 100 : 0;
+    r.itemCosts.forEach((c, idx) => {
+      const bEl = document.getElementById(`row-batch-${idx}`);
+      const uEl = document.getElementById(`row-unit-${idx}`);
+      if (bEl) bEl.textContent = rp(c.batch);
+      if (uEl) uEl.textContent = rp(c.unit);
+    });
 
-    document.getElementById("outHpp").textContent = rp(hppPouch);
-    document.getElementById("outLaba").textContent = rp(labaSatuan);
-    document.getElementById("outLaba").className = "kpi-val " + (labaSatuan >= 0 ? "ok" : "warn");
-    document.getElementById("outMargin").textContent = margin.toFixed(1) + "%";
+    const clsUnit = statusClass(r.labaUnit, r.marginUnit, r.targetMargin);
+    document.getElementById("kpiHppUnit").textContent = rp(r.hppUnit);
+    document.getElementById("kpiHppBatch").textContent = rp(r.totalBatch);
+    const labaEl = document.getElementById("kpiLabaUnit");
+    labaEl.textContent = rp(r.labaUnit);
+    labaEl.className = "kpi-val " + clsUnit;
+    const marginEl = document.getElementById("kpiMargin");
+    marginEl.textContent = r.marginUnit.toFixed(1) + "%";
+    marginEl.className = "kpi-val " + clsUnit;
+    document.getElementById("kpiSaranHarga").textContent = rp(r.saranHarga);
 
-    document.getElementById("rincianKomponen").innerHTML =
-      `Rincian / pouch: Kopi <b>${rp(biayaKopi)}</b> + Pouch <b>${rp(biayaPouch)}</b> + Stiker <b>${rp(biayaStiker)}</b> + Utilitas <b>${rp(d.utilPouch)}</b>`;
+    r.p.bundles.forEach((b, idx) => {
+      const qty = Math.max(1, num(b.qty));
+      const box = Math.max(0, num(b.box));
+      const jual = Math.max(0, num(b.jual));
+      const efektif = jual / qty;
+      const hppPaket = (r.hppUnit * qty) + box;
+      const labaPaket = jual - hppPaket;
+      const marginPaket = jual > 0 ? (labaPaket / jual) * 100 : 0;
+      const cls = statusClass(labaPaket, marginPaket, r.targetMargin);
 
-    document.getElementById("tabelPaket").innerHTML = PAKET.map(p => {
-      const efektif = p.jual / p.qty;
-      const hppPaket = (hppPouch * p.qty) + d.boxPaket;
-      const labaPaket = p.jual - hppPaket;
-      return `
-        <tr>
-          <td>${p.label}</td>
-          <td class="right">${rp(p.jual)}</td>
-          <td class="right">${rp(efektif)}</td>
-          <td class="right">${rp(hppPaket)}</td>
-          <td class="right ${labaPaket >= 0 ? 'ok' : 'warn'}">${rp(labaPaket)}</td>
-        </tr>
-      `;
-    }).join("");
+      let selisihHtml = "";
+      if (qty > 1 && r.hargaJual > 0) {
+        const hemat = Math.round(r.hargaJual - efektif);
+        if (hemat > 0) selisihHtml = `<span class="sub-cell">hemat ${rp(hemat)}/unit</span>`;
+        else if (hemat < 0) selisihHtml = `<span class="sub-cell warn">+${rp(Math.abs(hemat))}/unit</span>`;
+      }
+
+      const efEl = document.getElementById(`b-efektif-${idx}`);
+      const hppEl = document.getElementById(`b-hpp-${idx}`);
+      const lbEl = document.getElementById(`b-laba-${idx}`);
+      const mgEl = document.getElementById(`b-margin-${idx}`);
+      if (efEl) efEl.innerHTML = rp(efektif) + selisihHtml;
+      if (hppEl) hppEl.textContent = rp(hppPaket);
+      if (lbEl) { lbEl.textContent = rp(labaPaket); lbEl.className = cls; }
+      if (mgEl) { mgEl.textContent = marginPaket.toFixed(1) + "%"; mgEl.className = cls; }
+    });
+
+    hitungListrikHelper();
   }
 
+  function terapkanTargetMarginBundling() {
+    const r = getRingkasan();
+    r.p.bundles.forEach(b => {
+      const qty = Math.max(1, num(b.qty));
+      const hppPaket = (r.hppUnit * qty) + Math.max(0, num(b.box));
+      const saran = r.targetMargin < 100 ? hppPaket / (1 - r.targetMargin / 100) : hppPaket;
+      b.jual = Math.ceil(saran / 500) * 500;
+    });
+    renderBundles();
+    hitung();
+    saveState();
+    showToast(`Harga paket disesuaikan ke margin ≥ ${r.targetMargin}%`);
+  }
+
+  function getBiayaListrikBatch() {
+    const watt = Math.max(0, num(document.getElementById("listrikWatt").value));
+    const jam = Math.max(0, num(document.getElementById("listrikJam").value));
+    const tarif = Math.max(0, num(document.getElementById("listrikTarif").value));
+    const kwh = (watt / 1000) * jam;
+    return { watt, jam, kwh, biaya: kwh * tarif };
+  }
+
+  function hitungListrikHelper() {
+    const l = getBiayaListrikBatch();
+    const hasilBatch = Math.max(1, num(document.getElementById("hasilBatch").value));
+    document.getElementById("listrikPreview").innerHTML =
+      `Pemakaian: <b>${l.kwh.toFixed(2)} kWh</b> → Biaya 1 batch: <b>${rp(l.biaya)}</b> (<b>${rp(l.biaya / hasilBatch)}</b> / unit untuk ${hasilBatch} unit).`;
+  }
+
+  function masukkanListrikKeTabel() {
+    const l = getBiayaListrikBatch();
+    state.data[aktifKey].items.push({
+      nama: `Listrik Sesi (${l.jam} jam, ${l.watt} W)`,
+      harga: Math.round(l.biaya),
+      isi: 1,
+      satuan: "batch",
+      pakai: 1
+    });
+    renderItems();
+    hitung();
+    saveState();
+    showToast("Biaya listrik dimasukkan ke tabel");
+  }
+
+  function salinRekap() {
+    const r = getRingkasan();
+    const bahanLines = r.p.items.map((it, i) =>
+      `- ${it.nama} (${it.pakai} ${it.satuan}): ${rp(r.itemCosts[i].batch)} (${rp(r.itemCosts[i].unit)}/unit)`
+    ).join("\n");
+
+    const paketLines = r.p.bundles.map(b => {
+      const qty = Math.max(1, num(b.qty));
+      const box = Math.max(0, num(b.box));
+      const jual = Math.max(0, num(b.jual));
+      const hpp = (r.hppUnit * qty) + box;
+      const laba = jual - hpp;
+      const margin = jual > 0 ? (laba / jual) * 100 : 0;
+      return `- ${b.nama} (${qty} unit): Jual ${rp(jual)} | HPP ${rp(hpp)} | Laba ${rp(laba)} (${margin.toFixed(1)}%)`;
+    }).join("\n");
+
+    const teks =
+`*REKAP HPP — ${r.p.namaProduk}*
+Hasil Jadi / Batch : ${r.hasilBatch} unit
+Total HPP Batch    : ${rp(r.totalBatch)}
+HPP / Unit         : ${rp(r.hppUnit)}
+Harga Jual Satuan  : ${rp(r.hargaJual)}
+Laba Satuan        : ${rp(r.labaUnit)} (${r.marginUnit.toFixed(1)}%)
+Target Margin      : ${r.targetMargin}% (Saran: ${rp(r.saranHarga)})
+
+*Rincian Biaya / Batch:*
+${bahanLines || "- (kosong)"}
+
+*Simulasi Paket / Bundling:*
+${paketLines || "- (kosong)"}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(() => showToast("Rekap HPP disalin!"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Rekap HPP disalin!");
+    }
+  }
+
+  renderPresets();
   isiForm();
   hitung();
 </script>
